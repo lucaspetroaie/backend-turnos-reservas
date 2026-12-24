@@ -7,4 +7,4 @@ Proyecto Node.js con módulos ES (ESM) que implementa la clase `ServiceManager` 
 1. Clonar el repositorio:
    ```bash
    git clone [https://github.com/](https://github.com/)<TU_USUARIO>/backend-turnos-reservas.git
-   cd backend-turnos-reservas
+   cd backend-turnos-reservas# backend-turnos-reservas
