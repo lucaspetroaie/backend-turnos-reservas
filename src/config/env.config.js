@@ -5,4 +5,5 @@ dotenv.config();
 export const envConfig = {
   port: Number(process.env.PORT) || 8080,
   nodeEnv: process.env.NODE_ENV || "development",
+  mongoUri: process.env.MONGO_URI || ""
 };

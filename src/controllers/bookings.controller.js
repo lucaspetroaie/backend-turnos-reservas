@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import BookingsDAO from "../dao/bookings.dao.js";
 import ServicesDAO from "../dao/services.dao.js";
 import BookingsRepository from "../repositories/bookings.repository.js";
@@ -12,19 +13,20 @@ const servicesRepository = new ServicesRepository(servicesDAO);
 
 const bookingsService = new BookingsService(bookingsRepository, servicesRepository);
 
-const parsePositiveId = (value) => {
-  if (!/^\d+$/.test(value)) return null;
-  const id = Number(value);
-  return Number.isSafeInteger(id) && id > 0 ? id : null;
-};
-
+const isValidObjectId = (id) => mongoose.Types.ObjectId.isValid(id);
 const isValidEmail = (email) =>
   typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+
+const handleMongooseError = (error, res, next) => {
+  if (error?.name === "CastError" || error?.name === "ValidationError") {
+    return res.status(400).json({ status: "error", error: error.message });
+  }
+  return next(error);
+};
 
 export const createBooking = async (req, res, next) => {
   try {
     const { clientName, clientEmail, date, time } = req.body ?? {};
-
     if (
       typeof clientName !== "string" || !clientName.trim() ||
       !isValidEmail(clientEmail) ||
@@ -33,7 +35,7 @@ export const createBooking = async (req, res, next) => {
     ) {
       return res.status(400).json({
         status: "error",
-        error: "Datos de reserva inválidos. Revisá clientName, clientEmail, date y time."
+        error: "Datos de reserva invalidos."
       });
     }
 
@@ -50,17 +52,17 @@ export const createBooking = async (req, res, next) => {
       message: "Reserva creada correctamente."
     });
   } catch (error) {
-    return next(error);
+    return handleMongooseError(error, res, next);
   }
 };
 
 export const getBookingById = async (req, res, next) => {
   try {
-    const bid = parsePositiveId(req.params.bid);
-    if (!bid) {
+    const { bid } = req.params;
+    if (!isValidObjectId(bid)) {
       return res.status(400).json({
         status: "error",
-        error: "El ID de la reserva debe ser un número entero positivo."
+        error: "El ID de la reserva no es un ObjectId valido."
       });
     }
 
@@ -74,19 +76,17 @@ export const getBookingById = async (req, res, next) => {
 
     return res.status(200).json({ status: "success", payload: booking });
   } catch (error) {
-    return next(error);
+    return handleMongooseError(error, res, next);
   }
 };
 
 export const addServiceToBooking = async (req, res, next) => {
   try {
-    const bid = parsePositiveId(req.params.bid);
-    const sid = parsePositiveId(req.params.sid);
-
-    if (!bid || !sid) {
+    const { bid, sid } = req.params;
+    if (!isValidObjectId(bid) || !isValidObjectId(sid)) {
       return res.status(400).json({
         status: "error",
-        error: "Los IDs de reserva (bid) y servicio (sid) deben ser números enteros positivos."
+        error: "Los IDs de reserva (bid) y servicio (sid) deben ser ObjectId validos."
       });
     }
 
@@ -112,6 +112,6 @@ export const addServiceToBooking = async (req, res, next) => {
       message: "Servicio asociado a la reserva correctamente."
     });
   } catch (error) {
-    return next(error);
+    return handleMongooseError(error, res, next);
   }
 };

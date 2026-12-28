@@ -16,5 +16,113 @@
     "price": 12000,
     "category": "salud",
     "available": true
+  },
+  {
+    "id": 3,
+    "name": "Consulta médica general",
+    "description": "Atención primaria",
+    "duration": 30,
+    "price": 12000,
+    "category": "salud",
+    "available": true
+  },
+  {
+    "id": 4,
+    "name": "Consulta medica general",
+    "description": "Atencion primaria",
+    "duration": 30,
+    "price": 12000,
+    "category": "salud",
+    "available": true
+  },
+  {
+    "id": 5,
+    "name": "Consulta medica general",
+    "description": "Atencion primaria",
+    "duration": 30,
+    "price": 12000,
+    "category": "salud",
+    "available": true
+  },
+  {
+    "id": 6,
+    "name": "Consulta medica general",
+    "description": "Atencion primaria",
+    "duration": 30,
+    "price": 12000,
+    "category": "salud",
+    "available": true
+  },
+  {
+    "id": 7,
+    "name": "Consulta medica general",
+    "description": "Atencion primaria",
+    "duration": 30,
+    "price": 12000,
+    "category": "salud",
+    "available": true
+  },
+  {
+    "id": 8,
+    "name": "Consulta medica general",
+    "description": "Atencion primaria",
+    "duration": 30,
+    "price": 12000,
+    "category": "salud",
+    "available": true
+  },
+  {
+    "id": 9,
+    "name": "Consulta medica general",
+    "description": "Atencion primaria",
+    "duration": 30,
+    "price": 12000,
+    "category": "salud",
+    "available": true
+  },
+  {
+    "id": 10,
+    "name": "Consulta medica general",
+    "description": "Atencion primaria",
+    "duration": 30,
+    "price": 12000,
+    "category": "salud",
+    "available": true
+  },
+  {
+    "id": 11,
+    "name": "Consulta medica general",
+    "description": "Atencion primaria",
+    "duration": 30,
+    "price": 12000,
+    "category": "salud",
+    "available": true
+  },
+  {
+    "id": 12,
+    "name": "Consulta medica general",
+    "description": "Atencion primaria",
+    "duration": 30,
+    "price": 12000,
+    "category": "salud",
+    "available": true
+  },
+  {
+    "id": 13,
+    "name": "Consulta medica general",
+    "description": "Atencion primaria",
+    "duration": 30,
+    "price": 12000,
+    "category": "salud",
+    "available": true
+  },
+  {
+    "id": 14,
+    "name": "Consulta medica general",
+    "description": "Atencion primaria",
+    "duration": 30,
+    "price": 12000,
+    "category": "salud",
+    "available": true
   }
 ]

@@ -1,61 +1,131 @@
-export default class BookingsService {
+import mongoose from "mongoose";
+
+const isValidObjectId = (id) => mongoose.Types.ObjectId.isValid(id);
+
+const normalizeServiceId = (value) => {
+  if (!value) return null;
+  if (typeof value === "object") {
+    return value._id ? String(value._id) : null;
+  }
+  return String(value);
+};
+
+export class BookingsService {
   constructor(bookingsRepository, servicesRepository) {
     this.bookingsRepository = bookingsRepository;
     this.servicesRepository = servicesRepository;
   }
 
-  async createBooking(data) {
-    const payload = {
-      clientName: data.clientName.trim(),
-      clientEmail: data.clientEmail.trim().toLowerCase(),
-      date: data.date.trim(),
-      time: data.time.trim(),
-      status: "pending",
-      services: []
-    };
-    return this.bookingsRepository.create(payload);
+  async getAllBookings() {
+    return this.bookingsRepository.getAll();
   }
 
-  async getBookingById(id) {
-    return this.bookingsRepository.getById(id);
+  async getBookingById(bookingId) {
+    if (!isValidObjectId(bookingId)) {
+      const error = new Error("El ID de la reserva no es un ObjectId válido.");
+      error.statusCode = 400;
+      throw error;
+    }
+
+    const booking = await this.bookingsRepository.getById(bookingId);
+    if (!booking) {
+      const error = new Error("Reserva no encontrada.");
+      error.statusCode = 404;
+      throw error;
+    }
+
+    return booking;
+  }
+
+  async createBooking(bookingData) {
+    return this.bookingsRepository.create(bookingData);
+  }
+
+  async updateBooking(bookingId, bookingData) {
+    await this.getBookingById(bookingId);
+    return this.bookingsRepository.update(bookingId, bookingData);
+  }
+
+  async deleteBooking(bookingId) {
+    await this.getBookingById(bookingId);
+    return this.bookingsRepository.delete(bookingId);
   }
 
   async addServiceToBooking(bookingId, serviceId) {
-    const normalizedBookingId = Number(bookingId);
-    const normalizedServiceId = Number(serviceId);
-
-    const service = await this.servicesRepository.getById(normalizedServiceId);
-    if (!service) {
-      return { status: "service_not_found" };
+    if (!isValidObjectId(bookingId) || !isValidObjectId(serviceId)) {
+      const error = new Error("Los IDs de reserva (bid) y servicio (sid) deben ser ObjectId válidos.");
+      error.statusCode = 400;
+      throw error;
     }
 
-    const booking = await this.bookingsRepository.getById(normalizedBookingId);
+    const booking = await this.bookingsRepository.getById(bookingId);
     if (!booking) {
-      return { status: "booking_not_found" };
+      const error = new Error("Reserva no encontrada.");
+      error.statusCode = 404;
+      throw error;
     }
 
-    const currentServices = Array.isArray(booking.services)
-      ? booking.services.map((item) => ({ ...item }))
-      : [];
+    const service = await this.servicesRepository.getById(serviceId);
+    if (!service) {
+      const error = new Error("Servicio no encontrado.");
+      error.statusCode = 404;
+      throw error;
+    }
 
-    const existing = currentServices.find(
-      (item) => Number(item.service) === normalizedServiceId
-    );
+    const targetServiceId = String(service._id ?? serviceId);
+    const servicesList = (Array.isArray(booking.services) ? booking.services : [])
+      .map((item) => {
+        const sid = normalizeServiceId(item?.service);
+        if (!sid || !isValidObjectId(sid)) return null;
+        return {
+          service: sid,
+          quantity: Math.max(1, Number(item?.quantity) || 1),
+        };
+      })
+      .filter(Boolean);
 
-    if (existing) {
-      existing.quantity += 1;
+    const existingItem = servicesList.find((item) => item.service === targetServiceId);
+
+    if (existingItem) {
+      existingItem.quantity += 1;
     } else {
-      currentServices.push({
-        service: normalizedServiceId,
-        quantity: 1
+      servicesList.push({
+        service: targetServiceId,
+        quantity: 1,
       });
     }
 
-    const updatedBooking = await this.bookingsRepository.update(normalizedBookingId, {
-      ...booking,
-      services: currentServices
-    });
+    return this.bookingsRepository.update(bookingId, { services: servicesList });
+  }
 
-    return { status: "ok", booking: updatedBooking };
+  async removeServiceFromBooking(bookingId, serviceId) {
+    if (!isValidObjectId(bookingId) || !isValidObjectId(serviceId)) {
+      const error = new Error("Los IDs de reserva (bid) y servicio (sid) deben ser ObjectId válidos.");
+      error.statusCode = 400;
+      throw error;
+    }
+
+    const booking = await this.bookingsRepository.getById(bookingId);
+    if (!booking) {
+      const error = new Error("Reserva no encontrada.");
+      error.statusCode = 404;
+      throw error;
+    }
+
+    const targetServiceId = String(service._id ?? serviceId);
+    const filteredServices = (Array.isArray(booking.services) ? booking.services : [])
+      .map((item) => {
+        const sid = normalizeServiceId(item?.service);
+        if (!sid || !isValidObjectId(sid)) return null;
+        return {
+          service: sid,
+          quantity: Math.max(1, Number(item?.quantity) || 1),
+        };
+      })
+      .filter((item) => item && item.service !== targetServiceId);
+
+    return this.bookingsRepository.update(bookingId, { services: filteredServices });
   }
 }
+
+export default BookingsService;
