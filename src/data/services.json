@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "id": 1,
+    "name": "Consulta médica general",
+    "description": "Atención primaria",
+    "duration": 30,
+    "price": 15000,
+    "category": "salud",
+    "available": true
+  }
+]
