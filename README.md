@@ -1,6 +1,6 @@
 # Sistema Backend de Turnos y Reservas
 
-API REST modular desarrollada con **Node.js**, **Express** y **ES Modules**, con persistencia en **MongoDB Atlas** mediante **Mongoose** y arquitectura en capas (**routes**, **controllers**, **services**, **repositories** y **DAO**).
+API REST modular desarrollada con **Node.js**, **Express** y **ES Modules**, con persistencia en **MongoDB Atlas** mediante **Mongoose**, arquitectura en capas (**routes**, **controllers**, **services**, **repositories** y **DAO**), vistas renderizadas con **Handlebars** y notificaciones en tiempo real con **Socket.io**.
 
 ## Estructura del proyecto
 
@@ -12,6 +12,7 @@ src/
   controllers/
     bookings.controller.js
     services.controller.js
+    views.controller.js
   dao/
     models/
       booking.model.js
@@ -21,15 +22,26 @@ src/
   data/
     bookings.json
     services.json
+  public/
+    css/
+      styles.css
+    js/
+      socket.js
   repositories/
     bookings.repository.js
     services.repository.js
   routes/
     bookings.router.js
     services.router.js
+    views.router.js
   services/
     bookings.service.js
     services.service.js
+  views/
+    layouts/
+      main.handlebars
+    availability.handlebars
+    services.handlebars
   app.js
   server.js
 package.json

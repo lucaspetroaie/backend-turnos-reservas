@@ -16,6 +16,13 @@ const handleMongooseError = (error, res, next) => {
   return next(error);
 };
 
+const emitServicesUpdated = (req, action, serviceId) => {
+  const io = req.app.get("io");
+  if (io) {
+    io.emit("servicesUpdated", { action, serviceId });
+  }
+};
+
 export const getServices = async (req, res, next) => {
   try {
     const { category, available } = req.query;
@@ -77,6 +84,7 @@ export const createService = async (req, res, next) => {
     const created = await servicesService.createService({
       name, description, duration, price, category, available
     });
+    emitServicesUpdated(req, "created", created._id);
     return res.status(201).json({
       status: "success",
       payload: created,
@@ -112,6 +120,7 @@ export const updateService = async (req, res, next) => {
         error: `Servicio con ID ${sid} no encontrado.`
       });
     }
+    emitServicesUpdated(req, "updated", updated._id);
     return res.status(200).json({
       status: "success",
       payload: updated,
@@ -138,6 +147,7 @@ export const deleteService = async (req, res, next) => {
         error: `Servicio con ID ${sid} no encontrado.`
       });
     }
+    emitServicesUpdated(req, "deleted", deleted._id);
     return res.status(200).json({
       status: "success",
       payload: deleted,

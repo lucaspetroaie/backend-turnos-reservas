@@ -1,0 +1,25 @@
+<section class="page-head">
+  <h1>Servicios registrados</h1>
+  <p class="muted">Actualización en tiempo real vía Socket.io</p>
+</section>
+
+<div id="services-list" class="grid">
+  {{#each services}}
+    <article class="card" data-service-id="{{_id}}">
+      <div class="card__top">
+        <h2>{{name}}</h2>
+        <span class="badge {{#if available}}badge--ok{{else}}badge--off{{/if}}">
+          {{#if available}}Disponible{{else}}No disponible{{/if}}
+        </span>
+      </div>
+      <p>{{description}}</p>
+      <ul class="meta">
+        <li><strong>Duración:</strong> {{duration}} min</li>
+        <li><strong>Precio:</strong> ${{price}}</li>
+        <li><strong>Categoría:</strong> {{category}}</li>
+      </ul>
+    </article>
+  {{else}}
+    <p class="empty">No hay servicios registrados.</p>
+  {{/each}}
+</div>

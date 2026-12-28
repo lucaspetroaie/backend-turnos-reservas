@@ -1,0 +1,25 @@
+<section class="page-head">
+  <h1>Servicios disponibles</h1>
+  <p class="muted">Solo servicios habilitados para reserva</p>
+</section>
+
+<div id="availability-list" class="grid">
+  {{#if hasAvailableServices}}
+    {{#each services}}
+      <article class="card" data-service-id="{{_id}}">
+        <div class="card__top">
+          <h2>{{name}}</h2>
+          <span class="badge badge--ok">Disponible</span>
+        </div>
+        <p>{{description}}</p>
+        <ul class="meta">
+          <li><strong>Duración:</strong> {{duration}} min</li>
+          <li><strong>Precio:</strong> ${{price}}</li>
+          <li><strong>Categoría:</strong> {{category}}</li>
+        </ul>
+      </article>
+    {{/each}}
+  {{else}}
+    <p id="empty-availability" class="empty">No hay servicios disponibles en este momento.</p>
+  {{/if}}
+</div>
