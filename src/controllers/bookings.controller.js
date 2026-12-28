@@ -1,6 +1,16 @@
-import BookingManager from "../managers/BookingManager.js";
+import BookingsDAO from "../dao/bookings.dao.js";
+import ServicesDAO from "../dao/services.dao.js";
+import BookingsRepository from "../repositories/bookings.repository.js";
+import ServicesRepository from "../repositories/services.repository.js";
+import BookingsService from "../services/bookings.service.js";
 
-const bookingManager = new BookingManager();
+const bookingsDAO = new BookingsDAO();
+const servicesDAO = new ServicesDAO();
+
+const bookingsRepository = new BookingsRepository(bookingsDAO);
+const servicesRepository = new ServicesRepository(servicesDAO);
+
+const bookingsService = new BookingsService(bookingsRepository, servicesRepository);
 
 const parsePositiveId = (value) => {
   if (!/^\d+$/.test(value)) return null;
@@ -11,7 +21,7 @@ const parsePositiveId = (value) => {
 const isValidEmail = (email) =>
   typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 
-export const createBookingController = async (req, res, next) => {
+export const createBooking = async (req, res, next) => {
   try {
     const { clientName, clientEmail, date, time } = req.body ?? {};
 
@@ -27,11 +37,11 @@ export const createBookingController = async (req, res, next) => {
       });
     }
 
-    const booking = await bookingManager.createBooking({
-      clientName: clientName.trim(),
-      clientEmail: clientEmail.trim().toLowerCase(),
-      date: date.trim(),
-      time: time.trim()
+    const booking = await bookingsService.createBooking({
+      clientName,
+      clientEmail,
+      date,
+      time
     });
 
     return res.status(201).json({
@@ -44,7 +54,7 @@ export const createBookingController = async (req, res, next) => {
   }
 };
 
-export const getBookingByIdController = async (req, res, next) => {
+export const getBookingById = async (req, res, next) => {
   try {
     const bid = parsePositiveId(req.params.bid);
     if (!bid) {
@@ -54,7 +64,7 @@ export const getBookingByIdController = async (req, res, next) => {
       });
     }
 
-    const booking = await bookingManager.getBookingById(bid);
+    const booking = await bookingsService.getBookingById(bid);
     if (!booking) {
       return res.status(404).json({
         status: "error",
@@ -62,16 +72,13 @@ export const getBookingByIdController = async (req, res, next) => {
       });
     }
 
-    return res.status(200).json({
-      status: "success",
-      payload: booking
-    });
+    return res.status(200).json({ status: "success", payload: booking });
   } catch (error) {
     return next(error);
   }
 };
 
-export const addServiceToBookingController = async (req, res, next) => {
+export const addServiceToBooking = async (req, res, next) => {
   try {
     const bid = parsePositiveId(req.params.bid);
     const sid = parsePositiveId(req.params.sid);
@@ -83,7 +90,7 @@ export const addServiceToBookingController = async (req, res, next) => {
       });
     }
 
-    const result = await bookingManager.addServiceToBooking(bid, sid);
+    const result = await bookingsService.addServiceToBooking(bid, sid);
 
     if (result.status === "service_not_found") {
       return res.status(404).json({

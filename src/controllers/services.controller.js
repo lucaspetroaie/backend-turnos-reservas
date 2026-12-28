@@ -1,6 +1,10 @@
-import { ServiceManager } from "../managers/ServiceManager.js";
+import ServicesDAO from "../dao/services.dao.js";
+import ServicesRepository from "../repositories/services.repository.js";
+import ServicesService from "../services/services.service.js";
 
-const serviceManager = new ServiceManager();
+const servicesDAO = new ServicesDAO();
+const servicesRepository = new ServicesRepository(servicesDAO);
+const servicesService = new ServicesService(servicesRepository);
 
 const parsePositiveId = (value) => {
   if (!/^\d+$/.test(value)) return null;
@@ -8,16 +12,13 @@ const parsePositiveId = (value) => {
   return Number.isSafeInteger(id) && id > 0 ? id : null;
 };
 
-export const getServicesController = async (req, res, next) => {
+export const getServices = async (req, res, next) => {
   try {
     const { category, available } = req.query;
-    let services = await serviceManager.getServices();
+    const filters = {};
 
     if (category !== undefined) {
-      const normalizedCategory = String(category).trim().toLowerCase();
-      services = services.filter(
-        (service) => String(service.category).toLowerCase() === normalizedCategory
-      );
+      filters.category = category;
     }
 
     if (available !== undefined) {
@@ -27,20 +28,17 @@ export const getServicesController = async (req, res, next) => {
           error: "El query param 'available' debe ser 'true' o 'false'."
         });
       }
-      const isAvailable = available === "true";
-      services = services.filter((service) => Boolean(service.available) === isAvailable);
+      filters.available = available === "true";
     }
 
-    return res.status(200).json({
-      status: "success",
-      payload: services
-    });
+    const services = await servicesService.getServices(filters);
+    return res.status(200).json({ status: "success", payload: services });
   } catch (error) {
     return next(error);
   }
 };
 
-export const getServiceByIdController = async (req, res, next) => {
+export const getServiceById = async (req, res, next) => {
   try {
     const sid = parsePositiveId(req.params.sid);
     if (!sid) {
@@ -50,7 +48,7 @@ export const getServiceByIdController = async (req, res, next) => {
       });
     }
 
-    const service = await serviceManager.getServiceById(sid);
+    const service = await servicesService.getServiceById(sid);
     if (!service) {
       return res.status(404).json({
         status: "error",
@@ -58,16 +56,13 @@ export const getServiceByIdController = async (req, res, next) => {
       });
     }
 
-    return res.status(200).json({
-      status: "success",
-      payload: service
-    });
+    return res.status(200).json({ status: "success", payload: service });
   } catch (error) {
     return next(error);
   }
 };
 
-export const createServiceController = async (req, res, next) => {
+export const createService = async (req, res, next) => {
   try {
     const { name, description, duration, price, category, available } = req.body ?? {};
 
@@ -84,18 +79,18 @@ export const createServiceController = async (req, res, next) => {
       });
     }
 
-    const service = await serviceManager.addService({
-      name: name.trim(),
-      description: description.trim(),
+    const created = await servicesService.createService({
+      name,
+      description,
       duration,
       price,
-      category: category.trim(),
-      available: available === undefined ? true : Boolean(available)
+      category,
+      available
     });
 
     return res.status(201).json({
       status: "success",
-      payload: service,
+      payload: created,
       message: "Servicio creado correctamente."
     });
   } catch (error) {
@@ -103,7 +98,7 @@ export const createServiceController = async (req, res, next) => {
   }
 };
 
-export const updateServiceController = async (req, res, next) => {
+export const updateService = async (req, res, next) => {
   try {
     const sid = parsePositiveId(req.params.sid);
     if (!sid) {
@@ -137,7 +132,7 @@ export const updateServiceController = async (req, res, next) => {
       });
     }
 
-    const updated = await serviceManager.updateService(sid, body);
+    const updated = await servicesService.updateService(sid, body);
     if (!updated) {
       return res.status(404).json({
         status: "error",
@@ -155,7 +150,7 @@ export const updateServiceController = async (req, res, next) => {
   }
 };
 
-export const deleteServiceController = async (req, res, next) => {
+export const deleteService = async (req, res, next) => {
   try {
     const sid = parsePositiveId(req.params.sid);
     if (!sid) {
@@ -165,7 +160,7 @@ export const deleteServiceController = async (req, res, next) => {
       });
     }
 
-    const deleted = await serviceManager.deleteService(sid);
+    const deleted = await servicesService.deleteService(sid);
     if (!deleted) {
       return res.status(404).json({
         status: "error",
@@ -182,4 +177,3 @@ export const deleteServiceController = async (req, res, next) => {
     return next(error);
   }
 };
-

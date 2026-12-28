@@ -1,14 +1,14 @@
 import { Router } from "express";
 import {
-  createBookingController,
-  getBookingByIdController,
-  addServiceToBookingController
+  createBooking,
+  getBookingById,
+  addServiceToBooking
 } from "../controllers/bookings.controller.js";
 
 const router = Router();
 
-router.post("/", createBookingController);
-router.get("/:bid", getBookingByIdController);
-router.post("/:bid/services/:sid", addServiceToBookingController);
+router.post("/", createBooking);
+router.get("/:bid", getBookingById);
+router.post("/:bid/services/:sid", addServiceToBooking);
 
 export default router;
