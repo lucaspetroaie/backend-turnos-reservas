@@ -3,8 +3,12 @@ export default class ServicesRepository {
     this.dao = dao;
   }
 
-  async getAll() {
-    return this.dao.getAll();
+  async getAll(filter = {}) {
+    return this.dao.getAll(filter);
+  }
+
+  async findPaginated(queryOptions) {
+    return this.dao.findPaginated(queryOptions);
   }
 
   async getById(id) {

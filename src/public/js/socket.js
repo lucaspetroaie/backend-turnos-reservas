@@ -48,10 +48,10 @@ async function refreshViews() {
   const availabilityList = document.getElementById("availability-list");
   if (!servicesList && !availabilityList) return;
 
-  const res = await fetch("/api/services");
+  const res = await fetch("/api/services?limit=100");
   if (!res.ok) return;
   const data = await res.json();
-  const services = Array.isArray(data.payload) ? data.payload : (data.services || []);
+  const services = Array.isArray(data.payload) ? data.payload : [];
 
   if (servicesList) {
     servicesList.innerHTML = services.length

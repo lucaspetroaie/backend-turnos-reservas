@@ -9,10 +9,15 @@ const servicesService = new ServicesService(servicesRepository);
 export default class ViewsController {
   async renderServices(req, res, next) {
     try {
-      const services = await servicesService.getServices({});
+      const result = await servicesService.getServices({
+        page: 1,
+        limit: 100,
+        sortBy: "price",
+        order: "asc"
+      });
       return res.render("services", {
         title: "Servicios",
-        services,
+        services: result.items,
         activeServices: true
       });
     } catch (error) {
@@ -22,11 +27,17 @@ export default class ViewsController {
 
   async renderAvailability(req, res, next) {
     try {
-      const availableServices = await servicesService.getServices({ available: true });
+      const result = await servicesService.getServices({
+        available: "true",
+        page: 1,
+        limit: 100,
+        sortBy: "price",
+        order: "asc"
+      });
       return res.render("availability", {
         title: "Disponibilidad",
-        services: availableServices,
-        hasAvailableServices: availableServices.length > 0,
+        services: result.items,
+        hasAvailableServices: result.items.length > 0,
         activeAvailability: true
       });
     } catch (error) {

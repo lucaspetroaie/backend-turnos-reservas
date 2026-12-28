@@ -3,24 +3,52 @@ export default class ServicesService {
     this.servicesRepository = servicesRepository;
   }
 
-  async getServices({ category, available } = {}) {
-    let services = await this.servicesRepository.getAll();
+  async getServices(options = {}) {
+    const {
+      category,
+      available,
+      page = 1,
+      limit = 10,
+      sortBy = "price",
+      order = "asc"
+    } = options;
 
-    if (category !== undefined) {
-      const normalized = String(category).trim().toLowerCase();
-      services = services.filter(
-        (service) => String(service.category).toLowerCase() === normalized
-      );
+    const filter = {};
+    if (category !== undefined && String(category).trim() !== "") {
+      const escaped = String(category).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      filter.category = new RegExp(`^${escaped}$`, "i");
     }
-
     if (available !== undefined) {
-      const isAvailable = Boolean(available);
-      services = services.filter(
-        (service) => Boolean(service.available) === isAvailable
-      );
+      filter.available = available === true || available === "true";
     }
 
-    return services;
+    const validSortFields = new Set(["price", "duration"]);
+    const sortField = validSortFields.has(sortBy) ? sortBy : "price";
+    const sortDirection = order === "desc" ? -1 : 1;
+    const sort = { [sortField]: sortDirection };
+
+    const safePage = Math.max(1, Number(page) || 1);
+    const safeLimit = Math.min(100, Math.max(1, Number(limit) || 10));
+    const skip = (safePage - 1) * safeLimit;
+
+    const { items, total } = await this.servicesRepository.findPaginated({
+      filter,
+      sort,
+      skip,
+      limit: safeLimit
+    });
+
+    const totalPages = total === 0 ? 0 : Math.ceil(total / safeLimit);
+
+    return {
+      items,
+      total,
+      page: safePage,
+      limit: safeLimit,
+      totalPages,
+      hasPrevPage: safePage > 1 && totalPages > 0,
+      hasNextPage: safePage < totalPages
+    };
   }
 
   async getServiceById(id) {
@@ -42,6 +70,7 @@ export default class ServicesService {
   async updateService(id, data) {
     const patch = { ...data };
     delete patch.id;
+    delete patch._id;
 
     if (typeof patch.name === "string") patch.name = patch.name.trim();
     if (typeof patch.description === "string") patch.description = patch.description.trim();

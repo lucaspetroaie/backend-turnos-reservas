@@ -5,6 +5,14 @@ export default class ServicesDAO {
     return ServiceModel.find(filter).lean();
   }
 
+  async findPaginated({ filter = {}, sort = { price: 1 }, skip = 0, limit = 10 } = {}) {
+    const [items, total] = await Promise.all([
+      ServiceModel.find(filter).sort(sort).skip(skip).limit(limit).lean(),
+      ServiceModel.countDocuments(filter)
+    ]);
+    return { items, total };
+  }
+
   async getById(id) {
     return ServiceModel.findById(id).lean();
   }

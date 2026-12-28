@@ -7,7 +7,7 @@ export default class BookingsDAO {
   }
 
   async getById(id) {
-    return BookingModel.findById(id).lean();
+    return BookingModel.findById(id).populate("services.service").lean();
   }
 
   async update(id, data) {
